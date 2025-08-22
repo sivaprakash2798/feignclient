@@ -2,6 +2,7 @@ package com.feignclient.caller.controller;
 
 import com.feignclient.caller.dto.BookingDTO;
 import com.feignclient.caller.dto.UserDTO;
+import com.feignclient.caller.response.ApiResponse;
 import com.feignclient.caller.service.BookingService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,7 +25,7 @@ public class BookingController {
     }
 
     @PostMapping
-    private String createBooking(@RequestBody BookingDTO bookingDTO){
+    private ApiResponse createBooking(@RequestBody BookingDTO bookingDTO){
         return bookingService.createBooking(bookingDTO);
     }
 

@@ -5,6 +5,8 @@ import com.feignclient.caller.dto.UserDTO;
 import com.feignclient.caller.exception.CustomException;
 import com.feignclient.caller.model.Booking;
 import com.feignclient.caller.repository.BookingRepository;
+import com.feignclient.caller.response.ApiResponse;
+import com.feignclient.caller.util.CommonUtil;
 import feign.FeignException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,7 @@ public class BookingService {
         this.userFeignClient = userFeignClient;
     }
 
-    public String createBooking(BookingDTO bookingDTO) {
+    public ApiResponse createBooking(BookingDTO bookingDTO) {
         try {
             UserDTO user = userFeignClient.userGetById(bookingDTO.getUserId());
 
@@ -32,12 +34,12 @@ public class BookingService {
 
             booking.setUserId(user.getId());
             bookingRepository.save(booking);
-            return "Booking created successfully for user: " + user.getName();
+            return CommonUtil.getApiResponse(200,"Booking created successfully for user: " + user.getName());
 
         } catch (FeignException.NotFound e) {
-            return "User not found in provider service";
+            throw new CustomException("User not found in provider service");
         } catch (Exception e) {
-            return "Unexpected error while creating booking: " + e.getMessage();
+            throw new CustomException("Unexpected error while creating booking: " + e.getMessage());
         }
     }
 
@@ -50,9 +52,13 @@ public class BookingService {
         throw new CustomException("Service is unavailable");
     }
 
-
+    @CircuitBreaker(name = "user", fallbackMethod = "getUserList")
     public List<UserDTO> userList() {
         return userFeignClient.userList();
+    }
+
+    public List<UserDTO> getUserList(Throwable ex) {
+        throw new CustomException("Service is unavailable");
     }
 
 }
