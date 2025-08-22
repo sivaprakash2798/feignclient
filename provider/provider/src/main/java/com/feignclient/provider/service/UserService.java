@@ -1,11 +1,12 @@
 package com.feignclient.provider.service;
 
 import com.feignclient.provider.dto.UserDTO;
+import com.feignclient.provider.exception.CustomException;
 import com.feignclient.provider.model.User;
 import com.feignclient.provider.repository.UserRepository;
-import org.springframework.http.HttpStatus;
+import com.feignclient.provider.response.ApiResponse;
+import com.feignclient.provider.util.CommonUtil;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -17,26 +18,22 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public String createUser(UserDTO userDTO) {
+    public ApiResponse createUser(UserDTO userDTO) {
         User user = new User();
         if(userRepository.existsByEmailOrPhone(userDTO.getEmail(), userDTO.getPhone())){
-            return "email or phone already exists";
+            throw new CustomException("email or phone already exists");
         }
         user.setName(userDTO.getName());
         user.setEmail(userDTO.getEmail());
         user.setPhone(userDTO.getPhone());
         user.setIsActive(true);
         userRepository.save(user);
-        return "user created";
+        return CommonUtil.getApiResponse(200,"user created");
     }
 
-//    public UserDTO userGetById(Long id) {
-//        User user = userRepository.findByIdAndIsActiveTrue(id).orElseThrow(()->new RuntimeException("User not found"));
-//        return getUserDTO(user);
-//    }
 public UserDTO userGetById(Long id) {
     User user = userRepository.findByIdAndIsActiveTrue(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+            .orElseThrow(() -> new CustomException("User not found"));
     return getUserDTO(user);
 }
 

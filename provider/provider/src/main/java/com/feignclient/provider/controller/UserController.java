@@ -1,6 +1,7 @@
 package com.feignclient.provider.controller;
 
 import com.feignclient.provider.dto.UserDTO;
+import com.feignclient.provider.response.ApiResponse;
 import com.feignclient.provider.service.UserService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,7 +22,7 @@ public class UserController {
     }
 
     @PostMapping
-    private String createUser(@RequestBody UserDTO userDTO){
+    private ApiResponse createUser(@RequestBody UserDTO userDTO){
         return userService.createUser(userDTO);
     }
 

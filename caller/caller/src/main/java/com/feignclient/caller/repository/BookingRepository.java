@@ -9,3 +9,8 @@ import org.springframework.stereotype.Repository;
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
 }
+////        } catch (FeignException.NotFound e) {
+////            return Optional.empty(); // user not found
+////        } catch (Exception e) {
+////            throw new CustomException("Unexpected error while fetching user" );
+////        }

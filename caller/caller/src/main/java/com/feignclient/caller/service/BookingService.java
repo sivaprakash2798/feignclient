@@ -2,9 +2,11 @@ package com.feignclient.caller.service;
 
 import com.feignclient.caller.dto.BookingDTO;
 import com.feignclient.caller.dto.UserDTO;
+import com.feignclient.caller.exception.CustomException;
 import com.feignclient.caller.model.Booking;
 import com.feignclient.caller.repository.BookingRepository;
 import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,15 +41,15 @@ public class BookingService {
         }
     }
 
+    @CircuitBreaker(name = "user", fallbackMethod = "getDefaultUser")
     public Optional<UserDTO> userGetById(Long id) {
-        try {
-            return Optional.of(userFeignClient.userGetById(id));
-        } catch (FeignException.NotFound e) {
-            return Optional.empty(); // user not found
-        } catch (Exception e) {
-            throw new RuntimeException("Unexpected error while fetching user: " + e.getMessage(), e);
-        }
+        return Optional.of(userFeignClient.userGetById(id));
     }
+
+    public Optional<UserDTO> getDefaultUser(Long id, Throwable ex) {
+        throw new CustomException("Service is unavailable");
+    }
+
 
     public List<UserDTO> userList() {
         return userFeignClient.userList();
