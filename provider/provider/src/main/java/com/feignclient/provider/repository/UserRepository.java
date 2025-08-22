@@ -1,6 +1,5 @@
 package com.feignclient.provider.repository;
 
-import com.feignclient.provider.dto.UserDTO;
 import com.feignclient.provider.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
